@@ -6,6 +6,7 @@ import { sfx } from './audio.js';
 import { voice } from './voice.js';
 import { LINES } from './lines.js';
 import { Judge } from './judge.js';
+import { ART } from './sprites.js';
 import { TEAM, PLACES, STAMPS, INK, kid, guard, car, light, lamp, backdrop, stamp, bird, text, rr, CARS } from './draw.js';
 
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
@@ -344,7 +345,7 @@ export class Game {
   // ───────── 원근: (x, z, 높이) m → 화면 ─────────
   P(x, z, h = 0) {
     const d = Math.max(0.35, z - this.camZ + this.D), s = this.F / d;
-    return { x: this.W / 2 + x * s - this.pan * this.W * 0.2, y: this.hor + (this.camH - h) * s, s, d };
+    return { x: this.W / 2 + x * s - this.pan * this.W * 0.14, y: this.hor + (this.camH - h) * s, s, d };
   }
 
   draw() {
@@ -353,11 +354,14 @@ export class Game {
     if (this.shake > 0) g.translate(rand(-1, 1) * this.shake * 26, rand(-1, 1) * this.shake * 18);
     // 배경 (다가갈수록 조금씩 커짐)
     const back = this.road + 3.2, gy = this.P(0, back).y, im = backdrop(pl.key), side = backdrop(pl.key, true), iw = im.naturalWidth || im.width, ih = im.naturalHeight || im.height;
-    const prog = clamp((this.camZ - START) / this.road, -0.3, 1.1), bh = Math.max(gy * 1.08, H * (this.tall ? 0.4 : 0.92)) * (1 + prog * 0.2), bw = bh * iw / ih, bx = W / 2 - bw / 2 - this.pan * W * 0.17;
-    g.fillStyle = pl.sky[0]; g.fillRect(-30, -30, W + 60, H + 60);
+    const prog = clamp((this.camZ - START) / this.road, -0.3, 1.1), bh = Math.max(gy * 1.08, H * (this.tall ? 0.4 : 0.92)) * (1 + prog * 0.2), bw = bh * iw / ih, bx = W / 2 - bw / 2 - this.pan * W * 0.12;
+    g.fillStyle = ART.skyTop[pl.key] || pl.sky[0]; g.fillRect(-30, -30, W + 60, H + 60);
     // 화면이 그림보다 넓으면 양옆은 뒤집어 이어 붙임
-    for (let k = -2; k <= 2; k++) { const x = bx + k * bw; if (x > W + 30 || x + bw < -30) continue; g.save(); if (k % 2) { g.translate(x + bw, 0); g.scale(-1, 1); } else g.translate(x, 0); g.drawImage(k ? side : im, 0, gy - bh * 0.985, bw + 1, bh); g.restore(); }
-    if (!pl.night) for (let i = 0; i < 4; i++) { const cx = ((i * 0.31 + t * 0.008 * (1 + i % 2)) % 1.3 - 0.15) * W - this.pan * W * 0.1, cy = H * (0.025 + (i * 37 % 9) / 100), r = H * 0.028 * (1 + i % 2 * 0.4); g.fillStyle = pl.rain ? '#dfe7ee' : '#fff'; g.beginPath(); for (const [dx, dy, k] of [[0, 0, 1], [1.1, 0.2, 0.8], [-1.1, 0.25, 0.75], [0.3, -0.5, 0.8]]) { g.moveTo(cx + dx * r + k * r, cy + dy * r); g.arc(cx + dx * r, cy + dy * r, k * r, 0, 6.29); } g.fill(); }
+    const tile = (L, R) => { for (let k = -2; k <= 2; k++) { const x = bx + k * bw; if (x > W + 30 || x + bw < -30) continue; g.save(); if (k % 2) { g.translate(x + bw, 0); g.scale(-1, 1); } else g.translate(x, 0); g.drawImage(k ? R : L, 0, gy - bh * 0.985, bw + 1, bh); g.restore(); } };
+    const sky = ART.sky[pl.key];
+    if (sky) { tile(sky, sky); this._sky(g, pl, bh); }
+    tile(im, side);
+    if (!sky && !pl.night) for (let i = 0; i < 4; i++) { const cx = ((i * 0.31 + t * 0.008 * (1 + i % 2)) % 1.3 - 0.15) * W - this.pan * W * 0.1, cy = H * (0.025 + (i * 37 % 9) / 100), r = H * 0.028 * (1 + i % 2 * 0.4); g.fillStyle = pl.rain ? '#dfe7ee' : '#fff'; g.beginPath(); for (const [dx, dy, k] of [[0, 0, 1], [1.1, 0.2, 0.8], [-1.1, 0.25, 0.75], [0.3, -0.5, 0.8]]) { g.moveTo(cx + dx * r + k * r, cy + dy * r); g.arc(cx + dx * r, cy + dy * r, k * r, 0, 6.29); } g.fill(); }
     this._ground(g, back);
     // 뒤에서 앞으로
     const items = [];
@@ -365,14 +369,14 @@ export class Game {
     const ld = this.P(0, this.road + 0.55).d, la = clamp((ld - 5.2) / 1.6, 0, 1);   // 다 건너서 코앞이면 스르르 사라짐
     if (la > 0 && !pl.park) items.push([this.road + 0.55, () => { g.globalAlpha = la; this.at(g, this.tall ? hx - 0.1 : hx, this.road + 0.55, 1, () => light(g, this.sig, t, this.num)); g.globalAlpha = 1; }]);
     const gz = ['five', 'stamp', 'finale'].includes(this.phase) ? this.z + 1.15 : this.road + 0.9;
-    const gx = ['five', 'stamp', 'finale'].includes(this.phase) ? (live1(this.av) ? 0.42 : 0) : this.tall ? -0.55 : -0.7;
+    const gx = ['five', 'stamp', 'finale'].includes(this.phase) ? (live1(this.av) ? 0.42 : 0) : this.tall ? -0.55 : [0, -0.7, 0, -1.4, 0][this.av.length] ?? -0.7;
     this.gz = near(this.gz ?? gz, gz, 0.016, 8); if (Math.abs(this.gz - gz) > 6) this.gz = gz; this.gx = near(this.gx ?? gx, gx, 0.016, 8);
     items.push([this.gz, () => this.at(g, this.gx, this.gz, 1.12, () => guard(g, this.pose, t, { talk: this.say && this.say.t < 1.8 }))]);
     for (const c of this.cars) {
       const aside = this.phase === 'siren' && c.stop != null ? (c.z < this.road / 2 ? -0.7 : 0.7) : 0; c.az = near(c.az || 0, aside, 0.016, 3);
       items.push([c.z + c.az, () => { if (c.z + c.az - this.camZ + this.D > (['five', 'stamp'].includes(this.phase) ? 3.6 : 0.9)) this.at(g, c.x, c.z + c.az, 1, () => car(g, c, t, pl.night)); }]);
     }
-    for (const a of this.av) items.push([this.z - this.back - 0.01 * a.i, () => { g.globalAlpha = a.alpha; this.at(g, a.x, this.z - this.back, 1, () => { g.translate(0, -Math.abs(Math.sin(a.hop * 6)) * 0.12 * a.hop - (a.tap > 0 ? 0.04 : 0)); kid(g, a.i, a.bird < 0 ? { ...a, bird: 0 } : a, t, pl.rain); if (a.bird < 0) { g.save(); g.translate(-a.bird * 1.6, -1.35 + a.bird * 2.4); bird(g, t, true); g.restore(); } }); g.globalAlpha = 1; }]);
+    for (const a of this.av) items.push([this.z - this.back - 0.01 * a.i, () => { g.globalAlpha = a.alpha; this.at(g, a.x, this.z - this.back - (this.phase === 'title' && this.tall ? 0.8 : 0), 1, () => { g.translate(0, -Math.abs(Math.sin(a.hop * 6)) * 0.12 * a.hop - (a.tap > 0 ? 0.04 : 0)); kid(g, a.i, a.bird < 0 ? { ...a, bird: 0 } : a, t, pl.rain); if (a.bird < 0) { g.save(); g.translate(-a.bird * 1.6, -1.35 + a.bird * 2.4); bird(g, t, true); g.restore(); } }); g.globalAlpha = 1; }]);
     items.sort((a, b) => b[0] - a[0]).forEach((k) => k[1]());
     for (const p of this.parts) {
       const k = p.t / p.life; g.globalAlpha = 1 - k; g.fillStyle = p.c;
@@ -385,6 +389,19 @@ export class Game {
     for (const c of this.confetti) { g.save(); g.translate(c.x, c.y); g.rotate(c.r); g.fillStyle = c.c; g.fillRect(-c.w / 2, -c.w / 4, c.w, c.w * 0.5 * Math.abs(Math.cos(c.t * 6)) + 1); g.restore(); }
     this._hud(g);
     if (this.iris < 1) { g.fillStyle = INK; g.beginPath(); g.rect(-30, -30, W + 60, H + 60); g.arc(W / 2, H * 0.62, Math.max(0.01, this.iris * Math.hypot(W, H) * 0.75), 0, 6.29, true); g.fill(); }
+  }
+  // 그림 구름·해·달: 구름은 천천히 흘러가고 해는 숨 쉬듯 커졌다 작아짐
+  _sky(g, pl, bh) {
+    const { W, H, t } = this, tag = pl.night ? 'night' : pl.rain ? 'rain' : 'day', k = bh / 1024, pan = this.pan * W;
+    const orb = ART.sky[tag + '-orb'];
+    if (orb) { const s = k * (1 + Math.sin(t * 1.6) * 0.03), x = W * (this.tall ? 0.8 : 0.79) - pan * 0.06, y = H * (this.tall ? 0.2 : 0.14); g.save(); g.translate(x, y); g.rotate(Math.sin(t * 0.5) * 0.08); g.drawImage(orb, -orb.naturalWidth * s / 2, -orb.naturalHeight * s / 2, orb.naturalWidth * s, orb.naturalHeight * s); g.restore(); }
+    for (let i = 0; i < 4; i++) {
+      const im = ART.sky[`${tag}-${pl.rain ? i % 2 : i % 3}`]; if (!im) continue;
+      const w = im.naturalWidth * k * (i === 3 ? 0.8 : 1), h = w * im.naturalHeight / im.naturalWidth;
+      const x = ((i * 0.29 + 0.06 + t * 0.006 * (1 + i % 2)) % 1.4 - 0.2) * W - pan * 0.1, y = H * [0.05, 0.17, 0.27, 0.1][i];
+      g.drawImage(im, x, y + Math.sin(t * 0.7 + i) * H * 0.004, w, h);
+    }
+    const bow = pl.rain && ART.sky['rain-2']; if (bow) { const w = bow.naturalWidth * k * 1.3; g.drawImage(bow, W * 0.68 - pan * 0.08, H * 0.3, w, w * bow.naturalHeight / bow.naturalWidth); }
   }
   at(g, x, z, k, fn) { const p = this.P(x, z); g.save(); g.translate(p.x, p.y); g.scale(p.s * k, p.s * k); fn(); g.restore(); }
 

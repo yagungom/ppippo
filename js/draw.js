@@ -31,21 +31,21 @@ export function kid(g, i, a, t, rain) {
   g.fillStyle = 'rgba(20,30,50,0.2)'; g.beginPath(); g.ellipse(0, 0.01, 0.36, 0.09, 0, 0, TAU); g.fill();
   g.lineCap = 'round'; g.lineJoin = 'round';
   const arm = (s) => {
-    const ang = a.arms[s < 0 ? 0 : 1];
-    g.save(); g.translate(s * 0.225, -0.7 - bob); g.rotate(-ang);
+    const raw = a.arms[s < 0 ? 0 : 1], up = Math.abs(raw) > 1.7, ang = S && up ? Math.sign(raw) * Math.min(Math.abs(raw), 2.72) : raw;   // 번쩍 든 팔은 머리 옆으로 살짝 벌림
+    g.save(); g.translate(s * (S ? 0.185 : 0.225), (S ? -0.56 : -0.7) - bob); g.rotate(-ang);
     const f = S?.[5];
-    if (f) { const h = 0.44, aw = h * f.w / f.h; g.drawImage(f.cv, -aw / 2, -0.05, aw, h); } else {
+    if (f) { const h = up ? 0.6 : 0.42, aw = 0.42 * f.w / f.h * 0.88 * (up ? 1.12 : 1); g.drawImage(f.cv, -aw / 2, -0.06, aw, h); } else {
       rr(g, -0.075, -0.06, 0.15, 0.36, 0.075); fs(g, T.coat, 0.035);
       oval(g, 0, 0.33, 0.08, 0.08, T.fur, 0.035);
     }
     g.restore();
   };
   const upL = Math.abs(a.arms[0]) > 1.7, upR = Math.abs(a.arms[1]) > 1.7;
-  if (!upL) arm(-1); if (!upR) arm(1);
+  if (!S) { if (!upL) arm(-1); if (!upR) arm(1); }
   if (S) {
     const pose = a.look < -0.4 ? 3 : a.look > 0.4 ? 4 : w > 0.2 ? (Math.sin(ph) > 0 ? 1 : 2) : 0;
     const f = S[pose] || S[0], k = 1.3 / (S[0]?.h || f.h);
-    g.drawImage(f.cv, -f.w * k / 2, -f.h * k - bob, f.w * k, f.h * k);
+    g.drawImage(f.cv, -f.ax * k, -f.h * k - bob, f.w * k, f.h * k);
   } else {
     // 다리
     for (const s of [-1, 1]) {
@@ -67,7 +67,7 @@ export function kid(g, i, a, t, rain) {
     head(g, T, a.look, rain);
     g.restore();
   }
-  if (upL) arm(-1); if (upR) arm(1);
+  if (upL || S) arm(-1); if (upR || S) arm(1);
   if (a.bird > 0) { g.save(); g.translate(0.02, -1.32 - bob - (1 - a.bird) * (1 - a.bird) * 1.6); bird(g, t, a.bird < 1); g.restore(); }
 }
 
@@ -112,7 +112,7 @@ export function guard(g, pose, t, opt = {}) {
   const S = ART.sheet.guard, idx = { stand: 0, stop: 1, hand: 2, left: 3, right: 4, walk: 0, five: 5 }[pose] ?? 0;
   const bob = pose === 'walk' ? Math.abs(Math.sin(t * 6)) * 0.05 : Math.sin(t * 2.2) * 0.012;
   if (!opt.bust) { g.fillStyle = 'rgba(20,30,50,0.2)'; g.beginPath(); g.ellipse(0, 0.01, 0.42, 0.09, 0, 0, TAU); g.fill(); }
-  if (S?.[idx]) { const f = S[idx], h = 1.6 * f.h / (S[0]?.h || f.h); g.drawImage(f.cv, -h * f.w / f.h / 2, -h - bob, h * f.w / f.h, h); return; }
+  if (S?.[idx]) { const f = S[idx], h = 1.6 * f.h / (S[0]?.h || f.h); g.drawImage(f.cv, -h * f.ax / f.h, -h - bob, h * f.w / f.h, h); return; }
   g.lineCap = 'round'; g.lineJoin = 'round';
   const look = pose === 'left' ? -1 : pose === 'right' ? 1 : 0;
   // 꼬리

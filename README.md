@@ -20,7 +20,7 @@
 - 정적 사이트(빌드 없음). 몸 인식은 MediaPipe Pose Landmarker lite(최대 4명)를 같이 넣어 Web Worker 에서 돌려요. 외부 서버 없음.
 - `js/game.js` 놀이 순서·장면, `js/judge.js` 동작 판정(기준값 `TUNE`), `js/draw.js` 코드 그림, `js/sprites.js` 그림 파일, `js/lines.js` 말
 - 카메라 영상은 기기 안에서만 쓰고 저장·전송하지 않아요. 최고 도장 수만 이 기기(localStorage)에 남아요.
-- 그림은 지금 코드 그림. `docs/PROMPTS.md` 의 15장이 오면 확인하고 `assets/art.json` 에 이름을 적으면 켜져요 (예: `["bg/alley", "sprites/guard"]`).
+- 그림은 GPT가 그린 15장. 원본은 `art/src/`(배포 안 함), 게임이 쓰는 webp 는 `python3 tools/prep-art.py` 로 만들고 `assets/art.json` 에 목록이 적혀요. 목록에서 빼면 그 그림만 코드 그림으로 돌아가요. 구름·해·달은 하늘에서 떼어 내 건물 뒤로 흘러가요.
 - 시험: `?fake=3` 가짜 사람 3명, `?fake=2&bad` 빨간불에 움직이는 사람, `?debug` 는 콘솔에서 `__g`(`__g.fast = 3` 빨리 감기)
 
 ## 라이선스 메모

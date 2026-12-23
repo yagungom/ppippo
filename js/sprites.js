@@ -4,7 +4,8 @@
 //  · .webp 를 먼저 찾고 없으면 .png. 일부만 넣어도 되고, 없는 그림은 코드 그림
 export const BG_KEYS = ['alley', 'market', 'hospital', 'school', 'fire', 'playground'];
 export const SHEETS = ['cars', 'trucks', 'guard', 'rabbit', 'bear', 'cat', 'dog', 'props'];
-export const ART = { bg: {}, sheet: {} };
+// sky: 구름·해·달 조각 (day-0~2, day-orb, rain-0~2, night-0~2, night-orb)와 장소별 빈 하늘(alley …). bg 는 하늘을 뺀 건물만. skyTop: 배경 그림 맨 위 하늘색
+export const ART = { bg: {}, sheet: {}, sky: {}, skyTop: {} };
 
 function loadImg(base) {
   return new Promise((resolve) => {
@@ -52,9 +53,15 @@ function slice(img) {
     if (x1 < 0) { out.push(null); continue; }
     const w = x1 - x0 + 1, h = y1 - y0 + 1, o = document.createElement('canvas');
     o.width = w; o.height = h; o.getContext('2d').drawImage(cv, x0, y0, w, h, 0, 0, w, h);
-    out.push({ cv: o, w, h });
+    out.push({ cv: o, w, h, ax: (k + 0.5) * cw - x0 });   // ax: 칸 가운데(발 가운데)가 잘라 낸 그림의 어디인지
   }
   return out;
+}
+
+function topColor(img) {
+  const cv = document.createElement('canvas'); cv.width = cv.height = 1;
+  const c = cv.getContext('2d'); c.drawImage(img, 0, 0, img.naturalWidth, 8, 0, 0, 1, 1);
+  const d = c.getImageData(0, 0, 1, 1).data; return `rgb(${d[0]},${d[1]},${d[2]})`;
 }
 
 // 저장소에 올라온 그림만 부름 (assets/art.json 목록. 없는 파일을 찾느라 404 를 내지 않게)
@@ -64,6 +71,6 @@ export async function loadArt() {
   await Promise.all(list.map(async (p) => {
     const key = p.split('/').pop(), img = await loadImg(`assets/${p}`);
     if (!img) return;
-    if (p.startsWith('bg/')) ART.bg[key] = img; else ART.sheet[key] = slice(img);
+    if (p.startsWith('bg/')) { ART.bg[key] = img; } else if (p.startsWith('sky/')) { ART.sky[key] = img; if (BG_KEYS.includes(key)) ART.skyTop[key] = topColor(img); } else ART.sheet[key] = slice(img);
   }));
 }
