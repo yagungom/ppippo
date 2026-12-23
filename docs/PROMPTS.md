@@ -100,7 +100,7 @@ Cell order: ① a tiny round sky-blue bird with a white belly, side view facing 
 ## 9~14. 배경 — 공통 (9~14번 프롬프트 앞에 붙이기)
 
 ```
-A full-bleed wide landscape background, 1536×1024, straight-on front view of the opposite side of a street, seen by a small child waiting to cross. A row of buildings stands on a flat ground line at the very bottom: the bottom 5% is a plain strip of ground, buildings rise to at most 55% of the image height, and the whole upper part is open sky with only soft details. Do NOT draw any road, crosswalk, traffic light, cars, people or animals. Shop signs are blank or show only simple picture symbols. Keep the center third simpler than the sides.
+A full-bleed wide landscape background, 1536×1024, straight-on front view of the opposite side of a street, seen by a small child waiting to cross. A row of buildings stands on a flat ground line at the very bottom: the bottom 5% is a plain strip of ground, buildings are small and low: even the tallest roof reaches at most 38% of the image height, and the whole upper 60% is open sky with only soft details. Do NOT draw any road, crosswalk, traffic light, cars, people or animals. Shop signs are blank or show only simple picture symbols. Keep the center third simpler than the sides.
 ```
 
 ### 9. 우리 동네 골목 — `assets/bg/alley.png`
