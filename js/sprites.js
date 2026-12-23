@@ -67,7 +67,7 @@ function topColor(img) {
 // 저장소에 올라온 그림만 부름 (assets/art.json 목록. 없는 파일을 찾느라 404 를 내지 않게)
 export async function loadArt() {
   let list = [];
-  try { const r = await fetch('assets/art.json'); if (r.ok) list = await r.json(); } catch { return; }
+  try { const r = await fetch('assets/art.json', { cache: 'no-cache' }); if (r.ok) list = await r.json(); } catch { return; }
   await Promise.all(list.map(async (p) => {
     const key = p.split('/').pop(), img = await loadImg(`assets/${p}`);
     if (!img) return;
