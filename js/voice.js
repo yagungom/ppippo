@@ -20,7 +20,7 @@ export const voice = {
     this.stop();
     const token = current = {};
     if (have.has(id)) {
-      const h = await playFile(`assets/voice/${id}.mp3`, 1);
+      const h = await playFile(`assets/voice/${id}.mp3?v=2`, 1); // v: 녹음을 새로 바꾸면 숫자를 올리기 (브라우저가 옛 소리를 최대 일주일 기억하므로)
       if (current !== token) { h?.stop(); return; }
       if (h) { token.h = h; return; }
     }
