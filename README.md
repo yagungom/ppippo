@@ -26,4 +26,4 @@
 ## 라이선스 메모
 
 - `vendor/mediapipe`, `models/` — Google MediaPipe (Apache-2.0, `models/LICENSE.txt`)
-- `fonts/` — Pretendard (SIL OFL 1.1) · 목소리 — MeloTTS (MIT)로 만듦
+- `fonts/` — Pretendard (SIL OFL 1.1) · 목소리 — 타입캐스트 AI 음성
