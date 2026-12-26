@@ -479,8 +479,13 @@ export class Game {
   // 작은 거울: 내 모습이 잘 보이는지 확인
   _mirror(g, u, m) {
     const cam = this.camera, w = u * (this.phase === 'lobby' ? 0.26 : 0.17), h = w / cam.aspect, x = this.W - w - m, y = this.H - h - m;
-    rr(g, x - 4, y - 4, w + 8, h + 8, 14); g.fillStyle = '#fff'; g.fill(); g.save(); rr(g, x, y, w, h, 11); g.clip(); g.fillStyle = '#cfe6f7'; g.fillRect(x, y, w, h);
-    if (this.showVideo && cam.ready && !cam.fake && cam.video.videoWidth) { g.save(); g.translate(x + w, y); g.scale(-1, 1); g.drawImage(cam.video, 0, 0, w, h); g.restore(); }
+    rr(g, x - 4, y - 4, w + 8, h + 8, 14); g.fillStyle = '#fff'; g.fill(); g.save(); rr(g, x, y, w, h, 11); g.clip();
+    // 방 대신 지금 건널목 풍경을 깔고, 그 앞에 사람만 오려 세움
+    const pl = this.place, ry = y + h * 0.8;
+    g.fillStyle = ART.skyTop[pl.key] || pl.sky[0]; g.fillRect(x, y, w, h);
+    for (const im of [ART.sky[pl.key], backdrop(pl.key)]) if (im) { const iw = im.naturalWidth || im.width, ih = im.naturalHeight || im.height, k = Math.max(w / iw, h * 0.8 / ih); g.drawImage(im, x + (w - iw * k) / 2, ry - ih * k, iw * k, ih * k); }
+    g.fillStyle = '#ffcf33'; g.fillRect(x, ry, w, y + h - ry);
+    if (this.showVideo && cam.ready && !cam.fake) cam.cutout.draw(g, x, y, w, h, true);
     g.lineCap = 'round'; g.lineJoin = 'round';
     for (const p of this.judge.active) { const lm = this._lm(p); if (!lm) continue; const Q = (i) => [x + (1 - lm[i * 3]) * w, y + lm[i * 3 + 1] * h]; g.strokeStyle = TEAMCOL[p.id]; g.lineWidth = w * 0.02; g.beginPath(); [15, 13, 11, 12, 14, 16].forEach((i, k) => (k ? g.lineTo(...Q(i)) : g.moveTo(...Q(i)))); g.stroke(); const [nx, ny] = Q(0); g.fillStyle = TEAMCOL[p.id]; g.beginPath(); g.arc(nx, ny, w * 0.02, 0, 6.29); g.fill(); }
     g.restore();
