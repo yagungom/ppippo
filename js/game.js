@@ -367,7 +367,7 @@ export class Game {
     const items = [];
     const hx = this.half + 0.75;
     const ld = this.P(0, this.road + 0.55).d, la = clamp((ld - 5.2) / 1.6, 0, 1);   // 다 건너서 코앞이면 스르르 사라짐
-    if (la > 0 && !pl.park) items.push([this.road + 0.55, () => { g.globalAlpha = la; this.at(g, this.tall ? hx - 0.1 : hx, this.road + 0.55, 1, () => light(g, this.sig, t, this.num)); g.globalAlpha = 1; }]);
+    if (la > 0 && !pl.park && this.phase !== 'title') items.push([this.road + 0.55, () => { g.globalAlpha = la; this.at(g, this.tall ? hx - 0.1 : hx, this.road + 0.55, 1, () => light(g, this.sig, t, this.num)); g.globalAlpha = 1; }]);
     const gz = ['five', 'stamp', 'finale'].includes(this.phase) ? this.z + 1.15 : this.road + 0.9;
     const gx = ['five', 'stamp', 'finale'].includes(this.phase) ? (live1(this.av) ? 0.42 : 0) : this.tall ? -0.55 : [0, -0.7, 0, -1.4, 0][this.av.length] ?? -0.7;
     this.gz = near(this.gz ?? gz, gz, 0.016, 8); if (Math.abs(this.gz - gz) > 6) this.gz = gz; this.gx = near(this.gx ?? gx, gx, 0.016, 8);
@@ -376,7 +376,7 @@ export class Game {
       const aside = this.phase === 'siren' && c.stop != null ? (c.z < this.road / 2 ? -0.7 : 0.7) : 0; c.az = near(c.az || 0, aside, 0.016, 3);
       items.push([c.z + c.az, () => { if (c.z + c.az - this.camZ + this.D > (['five', 'stamp'].includes(this.phase) ? 3.6 : 0.9)) this.at(g, c.x, c.z + c.az, 1, () => car(g, c, t, pl.night)); }]);
     }
-    for (const a of this.av) items.push([this.z - this.back - 0.01 * a.i, () => { g.globalAlpha = a.alpha; this.at(g, a.x, this.z - this.back - (this.phase === 'title' && this.tall ? 0.8 : 0), 1, () => { g.translate(0, -Math.abs(Math.sin(a.hop * 6)) * 0.12 * a.hop - (a.tap > 0 ? 0.04 : 0)); kid(g, a.i, a.bird < 0 ? { ...a, bird: 0 } : a, t, pl.rain); if (a.bird < 0) { g.save(); g.translate(-a.bird * 1.6, -1.35 + a.bird * 2.4); bird(g, t, true); g.restore(); } }); g.globalAlpha = 1; }]);
+    for (const a of this.av) items.push([this.z - this.back - 0.01 * a.i, () => { g.globalAlpha = a.alpha; this.at(g, a.x, this.z - this.back - (this.phase === 'title' && this.tall ? 1.35 : 0), 1, () => { g.translate(0, -Math.abs(Math.sin(a.hop * 6)) * 0.12 * a.hop - (a.tap > 0 ? 0.04 : 0)); kid(g, a.i, a.bird < 0 ? { ...a, bird: 0 } : a, t, pl.rain); if (a.bird < 0) { g.save(); g.translate(-a.bird * 1.6, -1.35 + a.bird * 2.4); bird(g, t, true); g.restore(); } }); g.globalAlpha = 1; }]);
     items.sort((a, b) => b[0] - a[0]).forEach((k) => k[1]());
     for (const p of this.parts) {
       const k = p.t / p.life; g.globalAlpha = 1 - k; g.fillStyle = p.c;

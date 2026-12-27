@@ -43,7 +43,9 @@ body { font-family: var(--font); color: var(--ink); touch-action: manipulation; 
 .lampch { display: grid; place-items: center; width: calc(11.5 * var(--u)); height: calc(11.5 * var(--u)); border-radius: 50%; font-size: calc(8 * var(--u)); font-weight: 900; color: #fff; background: var(--c); box-shadow: inset 0 calc(-0.8 * var(--u)) 0 rgba(0, 0, 0, 0.16); animation: lamp 3s infinite; }
 .l1 { --c: #ff3b30; } .l2 { --c: #ffb300; animation-delay: 1s; } .l3 { --c: #1fc765; animation-delay: 2s; }
 @keyframes lamp { 0%, 34% { transform: scale(1.07); filter: none; } 42%, 92% { transform: scale(1); filter: brightness(0.72) saturate(0.85); } 100% { transform: scale(1.07); filter: none; } }
-.logo .sub { font-size: calc(6 * var(--u)); font-weight: 900; color: #fff; -webkit-text-stroke: 0.14em var(--ink); paint-order: stroke fill; }
+/* 신호등 아래 매달린 파란 길 표지판: 뒤로 차가 지나가도 글자가 또렷하게 */
+.logo .sub { font-size: calc(4.6 * var(--u)); font-weight: 900; color: #fff; background: #1f6fe0; border: 0.09em solid #fff; border-radius: 0.36em; padding: 0.2em 0.6em 0.24em; box-shadow: 0 0 0 0.09em var(--ink), 0 0.2em 0 0.09em var(--ink); margin-top: 0.08em; transform-origin: 50% -0.6em; animation: sway 3s ease-in-out infinite; }
+@keyframes sway { 0%, 100% { transform: rotate(-1.6deg); } 50% { transform: rotate(1.6deg); } }
 .tagline { margin: 0; font-size: 1.2em; font-weight: 800; color: var(--ink); background: #fff; border-radius: 999px; padding: 0.3em 1.1em; min-height: 1.9em; }
 .tagline b { color: #e0332a; }
 .pick { display: flex; gap: calc(1.6 * var(--u)); flex-wrap: wrap; justify-content: center; }
@@ -53,14 +55,13 @@ body { font-family: var(--font); color: var(--ink); touch-action: manipulation; 
 .btn-cam { background: var(--yellow); box-shadow: 0 0.22em 0 #c98b00; }
 .btn-cam:active { box-shadow: 0 0.06em 0 #c98b00; }
 .btn-phone { background: #fff; }
-.btn-cam { background: #1fc765; color: #06331a; box-shadow: 0 0.22em 0 #128043; }
-.btn-cam:active { box-shadow: 0 0.06em 0 #128043; }
 .best { margin: 0; font-weight: 800; color: #fff; -webkit-text-stroke: 0.2em var(--ink); paint-order: stroke fill; min-height: 1.2em; }
 
 /* 카드 */
 .card { background: #fff; border-radius: 1.2em; padding: 1.3em 1.6em; box-shadow: 0 0.35em 0 #b9d3ea, 0 1em 2em rgba(10, 40, 80, 0.25); border: 0.2em solid #fff; }
 .center-card { width: min(92%, 34em); display: grid; gap: 0.8em; justify-items: center; max-height: 92%; overflow: auto; }
 h2 { margin: 0; font-size: 1.6em; font-weight: 900; }
+h2, .muted, .privacy, .seg-btn small { word-break: keep-all; }
 .muted { margin: 0; color: #5a7091; font-weight: 700; font-size: 0.9em; line-height: 1.45; }
 .privacy { margin: 0; color: #6a7f9c; font-size: 0.78em; font-weight: 700; }
 .row { display: flex; gap: 0.6em; justify-content: center; flex-wrap: wrap; }
@@ -104,7 +105,7 @@ h2 { margin: 0; font-size: 1.6em; font-weight: 900; }
   .pick { flex-direction: column; width: 100%; }
   .btn-mode { width: 100%; }
 }
-@media (prefers-reduced-motion: reduce) { .lampch { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .lampch, .logo .sub { animation: none; } }
 
 [hidden] { display: none !important; }
 .r-stats canvas { width: 3em; height: 3em; margin: 0 auto; }
@@ -126,8 +127,14 @@ h2 { margin: 0; font-size: 1.6em; font-weight: 900; }
   .p-five { min-height: 13cqh; margin: 0; }
   .title-main { width: 100%; margin-top: 9cqh; }
   .lampch { width: calc(15 * var(--u)); height: calc(15 * var(--u)); font-size: calc(10 * var(--u)); }
-  .logo .sub { font-size: calc(7 * var(--u)); }
+  .logo .sub { font-size: calc(5.8 * var(--u)); }
   .pick { padding: 0 calc(3 * var(--u)); }
   .lobby-btns { bottom: 3cqh; width: max-content; }
+}
+/* 짧은 세로 화면(작은 폰·접은 폰): 단추가 아이들 얼굴을 가리지 않게 위로 모음 */
+@container (min-aspect-ratio: 52/100) and (max-aspect-ratio: 1/1) {
+  .title-main { margin-top: 7cqh; gap: calc(1 * var(--u)); padding-top: 0; }
+  .lampch { width: calc(11 * var(--u)); height: calc(11 * var(--u)); font-size: calc(7.4 * var(--u)); }
+  .btn-mode { padding: 0.4em 1.2em 0.5em; }
 }
 @media (prefers-reduced-motion: reduce) { .pad-btn.hint { animation: none; outline: 0.2em solid #ffd62e; } }
