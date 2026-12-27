@@ -27,3 +27,11 @@
 
 - `vendor/mediapipe`, `models/` — Google MediaPipe (Apache-2.0, `models/LICENSE.txt`)
 - `fonts/` — Pretendard (SIL OFL 1.1) · 목소리 — 타입캐스트 AI 음성
+
+## 따라 하기
+
+처음 할 때 한 번, 첫 판을 하는 동안 카메라는 옆에서 똑같이 움직이는 어린이가, 폰은 손가락 그림이 지금 할 동작을 보여 준다. 진짜 놀이 그대로이고 그림만 더해진다. 카메라와 폰은 따로 기억한다. '하는 법'의 [따라 하기]를 누르면 다시 볼 수 있다.
+
+- `js/learn.js`: 이 게임에서 따라 할 동작과 말. 조작을 바꾸면 여기도 같이 고친다
+- `js/coach.js`·`css/coach.css`·`js/guide-kid.js`: 모든 무브잼 게임이 같이 쓰는 틀. 여기서 고치지 말고 appagames `tools/coach/` 에서 고친 뒤 `sync.mjs` 로 복사한다
+- `assets/voice/coach/`: 말소리(MeloTTS). 말을 고치면 appagames `tools/coach/voice.py` 로 다시 만든다
