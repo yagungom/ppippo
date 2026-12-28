@@ -56,6 +56,11 @@ function noise({ dur = 0.2, vol = 0.4, at = 0, freq = 1200, f1 = freq, q = 0.8, 
 const SCALE = [523, 587, 659, 784, 880, 1047, 1175, 1319, 1568];
 let siren = null;
 export const sfx = {
+  // 손맛: 낮은 '퍽' 위에 짧은 '착' (p = 세기 0~1). 다른 소리와 겹쳐서 맞는 느낌을 더함
+  pow(p = 0.5) {
+    tone({ f0: 150 + p * 50, f1: 55, dur: 0.1 + p * 0.06, type: 'sine', vol: 0.2 + p * 0.25 });
+    noise({ dur: 0.05, vol: 0.1 + p * 0.14, freq: 3000, q: 1 });
+  },
   // 지나가는 차: 부우웅
   car(big = false) { noise({ dur: 1.1, vol: 0.1, freq: big ? 180 : 320, f1: big ? 110 : 190, q: 0.7, attack: 0.45 }); },
   // 끼익! 멈춤
