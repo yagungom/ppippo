@@ -4,6 +4,8 @@ import { Camera } from './camera.js';
 import { unlockAudio, sound, sfx } from './audio.js';
 import { voice } from './voice.js';
 import * as fs from './fullscreen.js';
+import { wantsPractice, askPractice } from './coach.js';
+import { startLearn, KEY as LEARN } from './learn.js';
 import { loadArt } from './sprites.js';
 import { STAMPS, stamp, shoe } from './draw.js';
 
@@ -25,6 +27,7 @@ function show(name) {
   screen = name; document.body.dataset.screen = name;
 }
 function toTitle() {
+  game.guide?.close(); game.guide = null;
   camera.stop(); game.stop(); game.title(); show('title'); wakeOff();
   const b = store.get('best', null);
   $('#best-line').textContent = b ? `지금까지 최고 도장 ${b.n}개` : '';
@@ -35,6 +38,7 @@ $('#btn-cam').addEventListener('click', () => { mode = 'camera'; renderSetup(); 
 $('#btn-phone').addEventListener('click', () => { mode = 'touch'; renderSetup(); show('setup'); });
 $('#btn-help').addEventListener('click', () => { back = screen; show('help'); });
 $('#btn-settings').addEventListener('click', () => { back = screen; renderSettings(); show('settings'); });
+$('#btn-practice').addEventListener('click', () => { askPractice(); toTitle(); toast('카메라나 폰을 고르면 첫 건널목에서 같이 해 봐요'); });
 for (const b of $$('[data-close]')) b.addEventListener('click', () => show(back));
 for (const b of $$('[data-back]')) b.addEventListener('click', () => show('title'));
 
@@ -68,7 +72,11 @@ $('#btn-lobby-back').addEventListener('click', () => { camera.stop(); game.stop(
 $('#btn-lobby-go').addEventListener('click', () => { if (camera.ready) play(); });
 $('#btn-flip').addEventListener('click', () => camera.flip().catch(() => toast('카메라를 바꿀 수 없어요')));
 
-function play() { show('play'); game.start({ input: mode, kidMode: kid, count }); wakeOn(); }
+function play() {
+  show('play'); game.start({ input: mode, kidMode: kid, count }); wakeOn();
+  // 처음이면 첫 건널목에서 어린이·손가락 그림이 같이 해 보여 줌 (카메라와 폰은 따로)
+  game.guide?.close(); game.guide = wantsPractice(LEARN, mode) ? startLearn(game, { host: $('#ui'), input: mode }) : null;
+}
 
 // ───────── 폰 버튼 ─────────
 let pad = '';

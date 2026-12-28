@@ -223,6 +223,7 @@ export class Game {
       if (this.pt > 5.2 && !this.done) { this.done = true; this.onEvent('over', this.stats()); }
     }
     this._world(dt);
+    this.guide?.update(dt); // 첫 건널목 따라 하기 (js/learn.js)
   }
 
   _walk(dt, live, K, touch) {
