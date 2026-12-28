@@ -8,6 +8,7 @@ import { LINES } from './lines.js';
 import { Judge } from './judge.js';
 import { ART } from './sprites.js';
 import { TEAM, PLACES, STAMPS, INK, kid, guard, car, light, lamp, backdrop, stamp, bird, text, rr, CARS } from './draw.js';
+import { Juice } from './juice.js';
 
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const rand = (a, b) => a + Math.random() * (b - a);
@@ -29,11 +30,12 @@ export class Game {
     this.av = []; this.cars = []; this.parts = []; this.pops = []; this.confetti = [];
     this.place = PLACES[0]; this.camZ = 0; this.pan = 0; this.panTo = 0;
     this.sig = 'red'; this.num = null; this.pose = 'stand'; this.say = null; this.iris = 1;
+    this.juice = new Juice({ ink: INK }); // 번쩍·짝! 하는 순간 손맛 (js/juice.js)
     this.resize();
     addEventListener('resize', () => this.resize());
     canvas.addEventListener('pointerdown', () => { if (this.phase === 'five' && this.input === 'touch') this.av.forEach((a) => { a.clap = true; }); });
     let last = performance.now();
-    const loop = (now) => { const dt = Math.min(0.05, (now - last) / 1000); last = now; if (!this.paused) for (let i = 0; i < (this.fast || 1); i++) this.step(dt); this.draw(); requestAnimationFrame(loop); };
+    const loop = (now) => { const dt = Math.min(0.05, (now - last) / 1000); last = now; if (!this.paused) { this.juice.update(dt); for (let i = 0; i < (this.fast || 1); i++) this.step(dt); } this.draw(); requestAnimationFrame(loop); };
     requestAnimationFrame(loop);
   }
 
@@ -130,7 +132,7 @@ export class Game {
   }
   _hand(a) {
     if (a.hand) return;
-    a.hand = true; sfx.hand(); const p = this.P(a.x, this.z, 1.9); this.pop('번쩍!', p.x, p.y, TEAM[a.i].dark, 0.055);
+    a.hand = true; sfx.hand(); const p = this.P(a.x, this.z, 1.9); this.juice.hit(p.x, p.y, { c: TEAM[a.i].coat, p: 0.45, pow: false, word: '번쩍!', dy: -this.juice.u * 5 });
   }
 
   step(dt) {
@@ -205,13 +207,15 @@ export class Game {
     } else if (ph === 'walk') this._walk(dt, live, K, touch);
     else if (ph === 'five') {
       for (const a of live) if (!a.five && this.pt > 0.7 && (touch ? a.clap : a.upNow)) {
-        a.five = true; sfx.clap(); this.shake = 0.25; const p = this.P(a.x * 0.5, this.z + 0.8, 1.9); this.pop('짝!', p.x, p.y, '#f2382c', 0.11); this.burst(p.x, p.y, 16);
+        a.five = true; sfx.clap(); this.shake = 0.25; const p = this.P(a.x * 0.5, this.z + 0.8, 1.45); sfx.pow(0.7);
+        this.juice.hit(p.x, p.y, { c: '#ffd62e', p: 1, word: '짝!', wc: '#ff4a3d', dy: 0 }); this.juice.wave(p.x, p.y, { n: 2 }); this.burst(p.x, p.y, 16);
+        if (touch) this.juice.buzz(30);
       }
       if ((all((a) => a.five) && this.pt > 1.4) || this.pt > (K ? 5 : 7)) { if (!this.sub) this.sub = this.pt; }
       if (this.sub && this.pt > this.sub + 0.7) this.go('stamp');
     } else if (ph === 'stamp') {
       const s = this.stamps[this.ri];
-      for (let i = 0; i < 3; i++) { const at = 0.35 + i * 0.45; if (this.pt >= at && this.pt - dt < at && s[i]) { sfx.stamp(); sfx.star(i); this.shake = 0.12; } }
+      for (let i = 0; i < 3; i++) { const at = 0.35 + i * 0.45; if (this.pt >= at && this.pt - dt < at && s[i]) { sfx.stamp(); sfx.star(i); sfx.pow(0.6); this.shake = 0.06; const r = this.u * 0.062; this.juice.hit(this.W / 2 + (i - 1) * r * 2.7, this.H * (this.tall ? 0.27 : 0.26), { c: '#ffd62e', p: 0.5, r, pow: false }); } } // 도장 쾅
       if (this.pt > 3.1) this.iris = Math.max(0, this.iris - dt * 2);
       if (this.pt > 3.75) {
         this.ri++;
@@ -352,6 +356,7 @@ export class Game {
   draw() {
     const g = this.g, W = this.W, H = this.H, t = this.t, pl = this.place;
     g.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+    this.juice.fit(W, H); this.juice.push(g);
     if (this.shake > 0) g.translate(rand(-1, 1) * this.shake * 26, rand(-1, 1) * this.shake * 18);
     // 배경 (다가갈수록 조금씩 커짐)
     const back = this.road + 3.2, gy = this.P(0, back).y, im = backdrop(pl.key), side = backdrop(pl.key, true), iw = im.naturalWidth || im.width, ih = im.naturalHeight || im.height;
@@ -388,7 +393,7 @@ export class Game {
     if (pl.rain) { g.strokeStyle = 'rgba(235,245,255,0.6)'; g.lineWidth = Math.max(1.5, H * 0.0025); g.beginPath(); for (let i = 0; i < 90; i++) { const x = ((i * 97.3 + t * 60) % 110) / 100 * W - W * 0.05, y = ((i * 53.7 + t * (150 + i % 5 * 18)) % 110) / 100 * H - H * 0.05; g.moveTo(x, y); g.lineTo(x - H * 0.006, y + H * 0.035); } g.stroke(); }
     for (const p of this.pops) { const k = p.t / 1.1, s = k < 0.12 ? ease(k / 0.12) * 1.2 : 1.2 - Math.min(0.2, (k - 0.12)); g.save(); g.globalAlpha = 1 - clamp((k - 0.65) / 0.35, 0, 1); g.translate(p.x, p.y - k * H * 0.05); g.rotate(-0.06); g.scale(s, s); text(g, p.s, 0, 0, this.u * 0.625 * p.size, p.c, '#fff', 0.16); g.restore(); }
     for (const c of this.confetti) { g.save(); g.translate(c.x, c.y); g.rotate(c.r); g.fillStyle = c.c; g.fillRect(-c.w / 2, -c.w / 4, c.w, c.w * 0.5 * Math.abs(Math.cos(c.t * 6)) + 1); g.restore(); }
-    this._hud(g);
+    this._hud(g); this.juice.draw(g);
     if (this.iris < 1) { g.fillStyle = INK; g.beginPath(); g.rect(-30, -30, W + 60, H + 60); g.arc(W / 2, H * 0.62, Math.max(0.01, this.iris * Math.hypot(W, H) * 0.75), 0, 6.29, true); g.fill(); }
   }
   // 그림 구름·해·달: 구름은 천천히 흘러가고 해는 숨 쉬듯 커졌다 작아짐
